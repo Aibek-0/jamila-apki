@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Квадраттық тендеулер викторинасы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .container {
+            text-align: center;
+            padding: 15px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        h1 {
+            color: white;
+            font-size: 2em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .question-box {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            margin-bottom: 20px;
+        }
+
+        .question {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .equation {
+            font-family: "Times New Roman", serif;
+            font-size: 1.1em;
+            margin: 8px 0;
+            padding: 8px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+
+        .balloons-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding: 20px 10px;
+            min-height: 180px;
+            align-items: flex-end;
+        }
+
+        .balloon-wrapper {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .balloon {
+            width: 70px;
+            height: 85px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+            box-shadow: inset -8px -8px 15px rgba(0, 0, 0, 0.15),
+                inset 6px 6px 12px rgba(255, 255, 255, 0.3),
+                0 6px 15px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .balloon::after {
+            content: "";
+            position: absolute;
+            top: 12px;
+            left: 15px;
+            width: 20px;
+            height: 25px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            filter: blur(4px);
+        }
+
+        .balloon:hover {
+            transform: translateY(-5px) scale(1.03);
+        }
+
+        .balloon-string {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            width: 1.5px;
+            height: 30px;
+            background: linear-gradient(to bottom, #888, #555);
+            transform: translateX(-0.75px);
+        }
+
+        .balloon-knot {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            width: 6px;
+            height: 8px;
+            background: radial-gradient(circle, #666, #333);
+            border-radius: 50%;
+            transform: translateX(-3px);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+        }
+
+        .balloon-text {
+            color: white;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-align: center;
+            z-index: 1;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        .balloon-1 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .balloon-2 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .balloon-3 { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .balloon-4 { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        .balloon-5 { background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); }
+        .balloon-6 { background: linear-gradient(135deg, #d299c2 0%, #fef9d7 100%); }
+        .balloon-7 { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .balloon-8 { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
+        .balloon-9 { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+
+        .score {
+            color: white;
+            font-size: 1.3em;
+            margin-top: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .next-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1em;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            display: none;
+        }
+
+        .next-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .final-screen {
+            display: none;
+            color: white;
+            text-align: center;
+        }
+
+        .final-screen h2 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .final-screen p {
+            font-size: 1.3em;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); opacity: 1; }
+            20% { transform: scale(1.1); opacity: 1; }
+            40% { transform: scale(0.9); opacity: 0.8; }
+            60% { transform: scale(1.05); opacity: 0.5; }
+            100% { transform: scale(0) rotate(45deg); opacity: 0; }
+        }
+
+        @keyframes popParticles {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+        }
+
+        .pop-particle {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: inherit;
+            pointer-events: none;
+            animation: popParticles 0.6s ease-out forwards;
+        }
+
+        @keyframes flyAway {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-400px) translateX(var(--fly-x)) rotate(var(--fly-rotate)); opacity: 0; }
+        }
+
+        .popping {
+            animation: pop 0.5s forwards;
+        }
+
+        .flying {
+            animation: flyAway 1s forwards;
+        }
+        
+        .explanation {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: none;
+            font-size: 0.95em;
+        }
+
+        .equation-list {
+            text-align: left;
+            margin: 15px 0;
+            padding: 0 15px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .equation-item {
+            margin: 6px 0;
+            padding: 4px 0;
+            font-size: 0.95em;
+        }
+
+        /* Киішкентай экрандар үшін */
+        @media (max-width: 768px) {
+            .balloons-container {
+                gap: 10px;
+                padding: 15px 5px;
+            }
+            
+            .balloon {
+                width: 60px;
+                height: 75px;
+            }
+            
+            .balloon-text {
+                font-size: 1.1em;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .balloons-container {
+                gap: 8px;
+            }
+            
+            .balloon {
+                width: 50px;
+                height: 65px;
+            }
+            
+            .balloon-text {
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎈 Квадраттық тендеулер викторинасы 🎈</h1>
+
+        <div id="quizContainer">
+            <div class="question-box">
+                <p class="question">
+                    <span class="question-number">Сұрақ <span id="questionNum">1</span>/<span id="totalQuestions">6</span>:</span><br />
+                    <span id="questionText">Төмендегі тендеулердің қайсысы квадраттық тендеу болады? Дұрыс жауапты тауып, шарды басыңыз!</span>
+                </p>
+                
+                <div class="equation-list" id="equationList">
+                    <!-- Тендеулер мұнда жазылады -->
+                </div>
+            </div>
+
+            <div class="balloons-container" id="balloonsContainer">
+                <!-- Шарлар бір қатарға тізіледі -->
+            </div>
+
+            <div class="explanation" id="explanation">
+                <strong>Түсіндірме:</strong> <span id="explanationText"></span>
+            </div>
+
+            <button class="next-btn" id="nextBtn">Келесі сұрақ</button>
+        </div>
+
+        <div class="final-screen" id="finalScreen">
+            <h2>🎉 Құттықтаймыз! 🎉</h2>
+            <p>Сіз <span id="finalScore">0</span> / <span id="totalQuestionsEnd">6</span> сұраққа дұрыс жауап бердіңіз!</p>
+            <button class="next-btn" style="display: block; margin: 25px auto" onclick="location.reload()">Қайта бастау</button>
+        </div>
+
+        <div class="score">Ұпай: <span id="score">0</span></div>
+    </div>
+
+    <script>
+        // Барлық сұрақтар мен тендеулер
+        const allQuestions = [
+            {
+                equations: [
+                    "1) 3x² + 2x - 5 = 0",
+                    "2) -3x³ - 2x² = 0", 
+                    "3) 17x + 4 = 0",
+                    "4) 6x² + 5x + 1 = 0",
+                    "5) 2x⁴ + 26 = 0",
+                    "6) 2/3x² + 4 = 0",
+                    "7) x² - 9 = 0",
+                    "8) 5x + 3 = 0",
+                    "9) 2x² - 3x + 1 = 0"
+                ],
+                correct: [0, 3, 5, 6, 8], // Квадраттық тендеулердің номерлері
+                explanations: {
+                    0: "3x² + 2x - 5 = 0 - квадраттық тендеу, себебі ең үлкен дәрежесі 2",
+                    1: "-3x³ - 2x² = 0 - квадраттық тендеу емес, себебі ең үлкен дәрежесі 3",
+                    2: "17x + 4 = 0 - квадраттық тендеу емес, себебі ең үлкен дәрежесі 1", 
+                    3: "6x² + 5x + 1 = 0 - квадраттық тендеу, себебі ең үлкен дәрежесі 2",
+                    4: "2x⁴ + 26 = 0 - квадраттық тендеу емес, себебі ең үлкен дәрежесі 4",
+                    5: "2/3x² + 4 = 0 - квадраттық тендеу, себебі ең үлкен дәрежесі 2",
+                    6: "x² - 9 = 0 - квадраттық тендеу, себебі ең үлкен дәрежесі 2",
+                    7: "5x + 3 = 0 - квадраттық тендеу емес, себебі ең үлкен дәрежесі 1",
+                    8: "2x² - 3x + 1 = 0 - квадраттық тендеу, себебі ең үлкен дәрежесі 2"
+                }
+            },
+            // Келесі сұрақтарды қосуға болады...
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let answered = [];
+
+        document.getElementById("totalQuestions").textContent = allQuestions.length;
+        document.getElementById("totalQuestionsEnd").textContent = allQuestions.length;
+
+        function loadQuestion() {
+            answered = [];
+            document.getElementById("questionNum").textContent = currentQuestion + 1;
+            document.getElementById("nextBtn").style.display = "none";
+            document.getElementById("explanation").style.display = "none";
+
+            // Тендеулер тізімін жазу
+            const equationList = document.getElementById("equationList");
+            equationList.innerHTML = "";
+            allQuestions[currentQuestion].equations.forEach(equation => {
+                const div = document.createElement("div");
+                div.className = "equation-item";
+                div.innerHTML = `<span class="equation">${equation}</span>`;
+                equationList.appendChild(div);
+            });
+
+            // Шарларды жасау (бір қатарға)
+            const container = document.getElementById("balloonsContainer");
+            container.innerHTML = "";
+
+            for (let i = 0; i < 9; i++) {
+                const balloonWrapper = document.createElement("div");
+                balloonWrapper.className = "balloon-wrapper";
+
+                const balloon = document.createElement("div");
+                balloon.className = `balloon balloon-${i + 1}`;
+                balloon.innerHTML = `<div class="balloon-text">${i + 1}</div>`;
+                balloon.dataset.index = i;
+
+                const balloonString = document.createElement("div");
+                balloonString.className = "balloon-string";
+
+                const balloonKnot = document.createElement("div");
+                balloonKnot.className = "balloon-knot";
+
+                balloon.appendChild(balloonString);
+                balloon.appendChild(balloonKnot);
+
+                balloon.onclick = () => checkAnswer(i, balloon);
+                balloonWrapper.appendChild(balloon);
+                container.appendChild(balloonWrapper);
+            }
+        }
+
+        function checkAnswer(selected, clickedBalloon) {
+            if (answered.includes(selected)) return;
+            answered.push(selected);
+
+            const isCorrect = allQuestions[currentQuestion].correct.includes(selected);
+
+            if (isCorrect) {
+                // Дұрыс жауап - шар ұшады
+                const flyX = (Math.random() - 0.5) * 100;
+                const flyRotate = (Math.random() - 0.5) * 360;
+                clickedBalloon.style.setProperty("--fly-x", flyX + "px");
+                clickedBalloon.style.setProperty("--fly-rotate", flyRotate + "deg");
+                clickedBalloon.classList.add("flying");
+                
+                score++;
+                document.getElementById("score").textContent = score;
+            } else {
+                // Қате жауап - шар жарылады
+                for (let i = 0; i < 8; i++) {
+                    const particle = document.createElement("div");
+                    particle.className = "pop-particle";
+                    const angle = (i / 8) * Math.PI * 2;
+                    const distance = 40 + Math.random() * 20;
+                    particle.style.setProperty("--tx", Math.cos(angle) * distance + "px");
+                    particle.style.setProperty("--ty", Math.sin(angle) * distance + "px");
+                    particle.style.left = "50%";
+                    particle.style.top = "50%";
+                    particle.style.background = window.getComputedStyle(clickedBalloon).background;
+                    clickedBalloon.appendChild(particle);
+                }
+                clickedBalloon.classList.add("popping");
+            }
+
+            // Түсіндірмені көрсету
+            setTimeout(() => {
+                document.getElementById("explanationText").textContent = 
+                    allQuestions[currentQuestion].explanations[selected];
+                document.getElementById("explanation").style.display = "block";
+            }, 400);
+
+            // Барлық дұрыс жауаптар табылғаннан кейін келесі сұраққа өту
+            setTimeout(() => {
+                const allCorrectFound = allQuestions[currentQuestion].correct.every(index => 
+                    answered.includes(index)
+                );
+                
+                if (allCorrectFound && currentQuestion < allQuestions.length - 1) {
+                    document.getElementById("nextBtn").style.display = "block";
+                } else if (allCorrectFound && currentQuestion === allQuestions.length - 1) {
+                    setTimeout(showFinalScreen, 1000);
+                }
+            }, 1000);
+        }
+
+        function showFinalScreen() {
+            document.getElementById("quizContainer").style.display = "none";
+            document.getElementById("finalScreen").style.display = "block";
+            document.getElementById("finalScore").textContent = score;
+        }
+
+        document.getElementById("nextBtn").onclick = () => {
+            currentQuestion++;
+            if (currentQuestion < allQuestions.length) {
+                loadQuestion();
+            } else {
+                showFinalScreen();
+            }
+        };
+
+        // Бастапқы жүктеу
+        loadQuestion();
+    </script>
+</body>
+</html>
